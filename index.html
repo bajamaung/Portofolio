@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Portofolio Baja — Fullstack Web Developer. Membangun website modern, sistem management, automation system, dan aplikasi digital.">
+<title>Portofolio Baja — Fullstack Developer</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+/* ════════════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════════════ */
+:root {
+  --c-bg:        #050E1A;
+  --c-surface:   #091525;
+  --c-card:      #0C1C30;
+  --c-navy:      #112240;
+  --c-border:    rgba(59,130,246,0.12);
+  --c-border-h:  rgba(59,130,246,0.45);
+
+  --c-white:     #E8F1FF;
+  --c-muted:     #8892B0;
+  --c-dim:       #4A5568;
+  --c-accent:    #3B82F6;
+  --c-accent-l:  #60A5FA;
+  --c-accent-xl: #93C5FD;
+  --c-glow:      rgba(59,130,246,0.35);
+  --c-glow-sm:   rgba(59,130,246,0.18);
+
+  --glass-bg:    rgba(9,21,37,0.7);
+  --glass-blur:  blur(20px) saturate(1.6);
+
+  --ease:        cubic-bezier(0.22,1,0.36,1);
+  --t-fast:      0.2s var(--ease);
+  --t-mid:       0.4s var(--ease);
+  --t-slow:      0.7s var(--ease);
+
+  --r-sm:  8px;
+  --r-md:  12px;
+  --r-lg:  18px;
+  --r-xl:  24px;
+
+  --shadow-card: 0 8px 40px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 30px var(--c-glow-sm);
+  --shadow-hover: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px var(--c-glow-sm);
+}
+
+/* ════════════════════════════════════════
+   BASE
+════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html {
+  scroll-behavior: smooth;
+  font-size: clamp(14px, 1vw + 0.5rem, 16px);
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-white);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  overflow-x: hidden;
+  line-height: 1.7;
+  cursor: none;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--c-bg); }
+::-webkit-scrollbar-thumb { background: var(--c-accent); border-radius: 4px; }
+
+/* ── SELECTION ── */
+::selection { background: rgba(59,130,246,0.3); color: var(--c-white); }
+
+/* ════════════════════════════════════════
+   CURSOR
+════════════════════════════════════════ */
+#cur-dot {
+  position: fixed; z-index: 9999;
+  width: 10px; height: 10px;
+  background: var(--c-accent);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: transform 0.08s, opacity 0.3s;
+  box-shadow: 0 0 16px var(--c-glow), 0 0 30px rgba(59,130,246,0.2);
+}
+#cur-ring {
+  position: fixed; z-index: 9998;
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(59,130,246,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: width 0.35s var(--ease), height 0.35s var(--ease), border-color 0.3s;
+}
+.hovering #cur-ring { width:56px; height:56px; border-color:var(--c-accent); }
+
+/* ════════════════════════════════════════
+   SCROLL PROGRESS
+════════════════════════════════════════ */
+#sp {
+  position: fixed; top:0; left:0;
+  height: 2px; width: 0;
+  background: linear-gradient(90deg, var(--c-accent), var(--c-accent-xl));
+  z-index: 300;
+  box-shadow: 0 0 10px var(--c-accent);
+  transition: width 0.1s;
+}
+
+/* ════════════════════════════════════════
+   PARTICLES
+════════════════════════════════════════ */
+#pc {
+  position: fixed; inset:0;
+  pointer-events: none; z-index:0;
+  opacity: 0.45;
+}
+
+/* ════════════════════════════════════════
+   GRID BG LINES
+════════════════════════════════════════ */
+.grid-lines {
+  position: fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none; z-index:0;
+}
+
+/* ════════════════════════════════════════
+   BACK TO TOP
+════════════════════════════════════════ */
+#btt {
+  position: fixed; bottom:28px; right:28px; z-index:50;
+  width:44px; height:44px;
+  background: var(--c-accent);
+  border:none; border-radius:var(--r-md);
+  color:#fff; font-size:1rem;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition: var(--t-mid);
+  opacity:0; transform:translateY(20px);
+  box-shadow: 0 0 24px var(--c-glow);
+}
+#btt.vis { opacity:1; transform:translateY(0); }
+#btt:hover { transform:translateY(-4px); box-shadow:0 10px 36px var(--c-glow); }
+
+/* ════════════════════════════════════════
+   NAVBAR
+════════════════════════════════════════ */
+nav#nav {
+  position: fixed; inset:0 0 auto 0;
+  z-index: 100;
+  padding: 0 clamp(20px,5vw,70px);
+  height: 70px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--c-border);
+  transition: var(--t-mid);
+}
+nav#nav.compact { height:58px; background: rgba(5,14,26,0.92); }
+
+.nav-brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.25rem; font-weight:700;
+  color: var(--c-white);
+  text-decoration: none; letter-spacing:-0.02em;
+  display:flex; align-items:center; gap:2px;
+}
+.nav-brand .b { color: var(--c-accent); }
+.nav-brand .d { color: var(--c-muted); font-weight:300; }
+
+.nav-menu { display:flex; gap:32px; list-style:none; align-items:center; }
+.nav-menu a {
+  color: var(--c-muted); text-decoration:none;
+  font-size:0.82rem; font-weight:500;
+  letter-spacing:0.06em; text-transform:uppercase;
+  position:relative; transition: var(--t-fast);
+  padding-bottom: 3px;
+}
+.nav-menu a::after {
+  content:''; position:absolute; bottom:0; left:0;
+  width:0; height:1.5px;
+  background: var(--c-accent);
+  box-shadow: 0 0 8px var(--c-accent);
+  transition: width 0.3s var(--ease);
+}
+.nav-menu a:hover, .nav-menu a.act { color:var(--c-white); }
+.nav-menu a:hover::after, .nav-menu a.act::after { width:100%; }
+
+.nav-hire {
+  padding:8px 22px !important;
+  border:1.5px solid var(--c-accent) !important;
+  border-radius:var(--r-sm) !important;
+  color:var(--c-accent) !important;
+}
+.nav-hire::after { display:none !important; }
+.nav-hire:hover {
+  background: rgba(59,130,246,0.12) !important;
+  box-shadow: 0 0 20px var(--c-glow-sm) !important;
+  color:var(--c-accent-l) !important;
+}
+
+/* hamburger */
+.ham {
+  display:none; flex-direction:column; gap:5px;
+  background:none; border:none; cursor:pointer; padding:6px;
+}
+.ham span {
+  display:block; width:24px; height:1.5px;
+  background:var(--c-muted); border-radius:2px;
+  transition: var(--t-mid);
+}
+.ham.open span:nth-child(1) { transform:rotate(45deg) translate(4.5px,4.5px); background:var(--c-accent); }
+.ham.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+.ham.open span:nth-child(3) { transform:rotate(-45deg) translate(4.5px,-4.5px); background:var(--c-accent); }
+
+/* mobile drawer */
+.drawer {
+  display:none; position:fixed; inset:0; z-index:90;
+  background: rgba(5,14,26,0.97);
+  backdrop-filter: blur(24px);
+  flex-direction:column; align-items:center; justify-content:center; gap:36px;
+}
+.drawer.open { display:flex; }
+.drawer a {
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(1.6rem,5vw,2.2rem); font-weight:600;
+  color:var(--c-white); text-decoration:none;
+  transition: var(--t-fast);
+}
+.drawer a:hover { color:var(--c-accent); }
+
+/* ════════════════════════════════════════
+   SECTION WRAPPERS
+════════════════════════════════════════ */
+.section {
+  position: relative; z-index:1;
+  padding: clamp(70px,10vw,120px) clamp(20px,5vw,70px);
+}
+
+.sep {
+  position:relative; z-index:1;
+  height:1px; margin:0 clamp(20px,5vw,70px);
+  background: linear-gradient(90deg, transparent, var(--c-border), transparent);
+}
+
+.sh { text-align:center; margin-bottom:clamp(40px,6vw,70px); }
+.sh-label {
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:0.72rem; font-weight:600; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--c-accent);
+  margin-bottom:14px;
+}
+.sh-label::before, .sh-label::after {
+  content:''; flex:1; height:1px; width:32px;
+  background: linear-gradient(90deg,transparent,var(--c-accent));
+}
+.sh-label::after { background: linear-gradient(90deg,var(--c-accent),transparent); }
+
+.sh-title {
+  font-family:'Space Grotesk',sans-serif;
+  font-size: clamp(1.8rem,4vw,3rem);
+  font-weight:700; letter-spacing:-0.03em;
+  color:var(--c-white); line-height:1.1; margin-bottom:14px;
+}
+.sh-sub {
+  font-size:0.92rem; color:var(--c-muted);
+  max-width:480px; margin:0 auto; line-height:1.8;
+}
+
+/* ════════════════════════════════════════
+   FADE-IN
+════════════════════════════════════════ */
+.fi {
+  opacity:0; transform:translateY(28px);
+  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+}
+.fi.d1 { transition-delay:0.08s; }
+.fi.d2 { transition-delay:0.16s; }
+.fi.d3 { transition-delay:0.24s; }
+.fi.d4 { transition-delay:0.32s; }
+.fi.vis { opacity:1; transform:translateY(0); }
+
+/* ════════════════════════════════════════
+   BUTTONS
+════════════════════════════════════════ */
+.btn {
+  display:inline-flex; align-items:center; gap:9px;
+  padding:13px 30px; border-radius:var(--r-md);
+  font-size:0.88rem; font-weight:600;
+  font-family:'DM Sans',sans-serif;
+  text-decoration:none; cursor:pointer; border:none;
+  transition: var(--t-mid); position:relative; overflow:hidden;
+  white-space: nowrap;
+}
+.btn::before {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+  opacity:0; transition: opacity 0.3s;
+}
+.btn:hover::before { opacity:1; }
+
+.btn-solid {
+  background: var(--c-accent); color:#fff;
+  box-shadow: 0 0 28px var(--c-glow);
+}
+.btn-solid:hover { transform:translateY(-3px); box-shadow:0 12px 40px var(--c-glow); }
+.btn-solid:active { transform:translateY(-1px); }
+
+.btn-outline {
+  background:transparent;
+  border:1.5px solid rgba(232,241,255,0.2) !important;
+  color:var(--c-white);
+  backdrop-filter: blur(8px);
+}
+.btn-outline:hover {
+  border-color:var(--c-accent) !important;
+  color:var(--c-accent-l);
+  background:rgba(59,130,246,0.08);
+  transform:translateY(-3px);
+  box-shadow:0 8px 30px rgba(59,130,246,0.12);
+}
+
+.btn-ghost {
+  background:rgba(59,130,246,0.1);
+  border:1.5px solid rgba(59,130,246,0.25) !important;
+  color:var(--c-accent-l);
+  font-size:0.82rem; padding:9px 20px;
+}
+.btn-ghost:hover {
+  background:rgba(59,130,246,0.2);
+  border-color:var(--c-accent) !important;
+  transform:translateY(-2px);
+  box-shadow:0 6px 24px rgba(59,130,246,0.18);
+}
+.btn-ghost i { font-size:0.85rem; }
+
+/* ════════════════════════════════════════
+   HERO
+════════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  padding-top: 90px;
+  display:grid;
+  grid-template-columns: minmax(0,340px) 1fr;
+  align-items: center;
+  gap: clamp(40px,5vw,80px);
+  padding-inline: clamp(20px,5vw,70px);
+}
+
+/* Animated BG orbs */
+.orb {
+  position:absolute; border-radius:50%;
+  filter:blur(100px); pointer-events:none; z-index:0;
+}
+.orb-a {
+  width: min(700px, 80vw); aspect-ratio:1;
+  background: radial-gradient(circle,rgba(59,130,246,0.1),transparent 70%);
+  top:-15%; right:-10%;
+  animation: floatOrb 10s ease-in-out infinite;
+}
+.orb-b {
+  width: min(500px,60vw); aspect-ratio:1;
+  background: radial-gradient(circle,rgba(17,34,64,0.8),transparent 70%);
+  bottom:-10%; left:5%;
+  animation: floatOrb 14s ease-in-out infinite reverse;
+}
+.orb-c {
+  width: min(300px,40vw); aspect-ratio:1;
+  background: radial-gradient(circle,rgba(96,165,250,0.06),transparent 70%);
+  top:50%; left:45%;
+  animation: floatOrb 8s ease-in-out infinite 2s;
+}
+@keyframes floatOrb {
+  0%,100% { transform:translate(0,0) scale(1); }
+  40%     { transform:translate(30px,-25px) scale(1.06); }
+  70%     { transform:translate(-15px,20px) scale(0.97); }
+}
+
+/* ── Profile Column ── */
+.hero-profile {
+  display:flex; flex-direction:column;
+  align-items:center; gap:22px;
+  position:relative; z-index:2;
+  animation: slideL 0.9s var(--ease) both;
+}
+@keyframes slideL {
+  from { opacity:0; transform:translateX(-40px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+/* Photo frame */
+.photo-wrap {
+  position:relative; width:min(200px,45vw); aspect-ratio:1;
+}
+.photo-ring {
+  position:absolute; inset:-3px;
+  border-radius:50%;
+  background: conic-gradient(
+    var(--c-accent) 0deg,
+    rgba(59,130,246,0.1) 120deg,
+    var(--c-accent-l) 240deg,
+    var(--c-accent) 360deg
+  );
+  animation: spinRing 6s linear infinite;
+}
+@keyframes spinRing { to { transform:rotate(360deg); } }
+
+.photo-inner {
+  position:absolute; inset:3px;
+  border-radius:50%;
+  background: var(--c-navy);
+  overflow:hidden; z-index:1;
+  border:2px solid var(--c-bg);
+  box-shadow: 0 0 40px rgba(59,130,246,0.25), inset 0 0 30px rgba(59,130,246,0.05);
+  animation: floatPhoto 5s ease-in-out infinite;
+}
+@keyframes floatPhoto {
+  0%,100% { transform:translateY(0); }
+  50%     { transform:translateY(-8px); }
+}
+.photo-inner img {
+  width:100%; height:100%; object-fit:cover;
+  display:block;
+}
+.photo-placeholder {
+  width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:4.5rem; color:var(--c-accent); opacity:0.5;
+}
+
+.photo-glow {
+  position:absolute; inset:-20px;
+  border-radius:50%;
+  background: radial-gradient(circle,rgba(59,130,246,0.12),transparent 70%);
+  z-index:0;
+  animation: glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%,100% { opacity:0.6; transform:scale(1); }
+  50%     { opacity:1; transform:scale(1.08); }
+}
+
+/* availability badge */
+.badge-avail {
+  display:flex; align-items:center; gap:8px;
+  padding:7px 16px;
+  background:var(--glass-bg);
+  border:1px solid var(--c-border);
+  border-radius:50px;
+  font-size:0.75rem; color:var(--c-muted);
+  backdrop-filter:blur(12px);
+}
+.dot-pulse {
+  width:7px; height:7px; border-radius:50%;
+  background:#22d3ee;
+  animation: pDot 2s ease-in-out infinite;
+}
+@keyframes pDot {
+  0%,100% { box-shadow:0 0 0 0 rgba(34,211,238,0.5); }
+  50%     { box-shadow:0 0 0 6px rgba(34,211,238,0); }
+}
+
+/* bio */
+.profile-bio {
+  text-align:center; font-size:0.82rem;
+  color:var(--c-muted); line-height:1.65; max-width:240px;
+}
+
+/* social icons */
+.socials { display:flex; flex-direction:column; gap:10px; width:100%; }
+.social-item {
+  display:flex; align-items:center; gap:12px;
+  padding:11px 16px;
+  background:var(--glass-bg);
+  border:1px solid var(--c-border);
+  border-radius:var(--r-md);
+  text-decoration:none; color:var(--c-muted);
+  font-size:0.8rem; font-weight:500;
+  backdrop-filter:blur(10px);
+  transition: var(--t-mid);
+  position:relative; overflow:hidden;
+}
+.social-item::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent,rgba(59,130,246,0.06));
+  transform:translateX(-100%); transition:transform 0.4s var(--ease);
+}
+.social-item:hover::before { transform:translateX(0); }
+.social-item:hover {
+  border-color:var(--c-border-h);
+  color:var(--c-white);
+  transform:translateX(5px);
+  box-shadow:0 0 20px rgba(59,130,246,0.15);
+}
+.social-item i { font-size:1rem; width:18px; text-align:center; flex-shrink:0; }
+.si-ig { color:#E1306C; }
+.si-wa { color:#25D366; }
+.si-gh { color:var(--c-muted); }
+.social-item span { flex:1; }
+.social-item .s-arrow { font-size:0.7rem; opacity:0; transition:opacity 0.3s; }
+.social-item:hover .s-arrow { opacity:1; }
+
+/* ── Hero text column ── */
+.hero-text {
+  position:relative; z-index:2;
+  animation: slideR 0.9s var(--ease) 0.1s both;
+}
+@keyframes slideR {
+  from { opacity:0; transform:translateX(40px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+.hero-tag {
+  display:inline-flex; align-items:center; gap:9px;
+  font-size:0.75rem; font-weight:600;
+  letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--c-accent); margin-bottom:20px;
+}
+.hero-tag::before {
+  content:''; width:36px; height:1px;
+  background:var(--c-accent);
+  box-shadow:0 0 8px var(--c-accent);
+}
+
+.hero-h1 {
+  font-family:'Space Grotesk',sans-serif;
+  font-size: clamp(2.6rem,5.5vw,5rem);
+  font-weight:700; letter-spacing:-0.04em;
+  line-height:1.04; margin-bottom:14px;
+  color:var(--c-white);
+}
+.hero-h1 .grd {
+  background:linear-gradient(135deg,var(--c-accent-l),#BFDBFE,var(--c-white));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.hero-role {
+  display:flex; align-items:center; gap:10px;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(1rem,2vw,1.2rem);
+  color:var(--c-accent-l); font-weight:400;
+  margin-bottom:18px;
+}
+.hero-role .slash { color:var(--c-dim); font-weight:300; }
+#typed { display:inline; }
+.tcursor {
+  display:inline-block; width:2px; height:1em;
+  background:var(--c-accent); vertical-align:text-bottom;
+  margin-left:2px; animation:blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity:0; } }
+
+.hero-desc {
+  font-size:clamp(0.9rem,1.5vw,1rem);
+  color:var(--c-muted); line-height:1.85;
+  max-width:560px; margin-bottom:40px;
+}
+
+.hero-btns { display:flex; gap:14px; flex-wrap:wrap; }
+
+/* code comment decoration */
+.cmt {
+  font-family:'Space Grotesk',monospace;
+  font-size:0.73rem; color:rgba(59,130,246,0.4);
+  letter-spacing:0.03em; margin-bottom:10px; display:block;
+}
+
+/* ════════════════════════════════════════
+   PROJECTS
+════════════════════════════════════════ */
+#projects { background:transparent; }
+
+.pg {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px,100%), 1fr));
+  gap: clamp(18px,2.5vw,28px);
+  max-width:1200px; margin:0 auto;
+}
+
+.pc {
+  background: var(--c-card);
+  border:1px solid var(--c-border);
+  border-radius:var(--r-lg); overflow:hidden;
+  transition: var(--t-mid);
+  position:relative; cursor:pointer;
+  display:flex; flex-direction:column;
+}
+.pc::before {
+  content:''; position:absolute; inset:0; z-index:0;
+  background:linear-gradient(135deg,rgba(59,130,246,0.04),transparent 55%);
+  opacity:0; transition:opacity 0.4s;
+  pointer-events:none;
+}
+.pc:hover::before { opacity:1; }
+.pc:hover {
+  border-color:var(--c-border-h);
+  transform:translateY(-9px) scale(1.008);
+  box-shadow: var(--shadow-hover);
+}
+
+/* thumbnail */
+.pt {
+  height:168px; position:relative;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; flex-shrink:0;
+}
+.pt-bg {
+  position:absolute; inset:0;
+  background-size:cover; background-position:center;
+  filter:blur(3px) brightness(0.35);
+  transform:scale(1.08);
+  transition:transform 0.6s var(--ease);
+}
+.pc:hover .pt-bg { transform:scale(1.15) brightness(0.45); }
+
+.pt-icon {
+  position:relative; z-index:1;
+  width:64px; height:64px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.7rem;
+  background:rgba(9,21,37,0.75);
+  border:1.5px solid rgba(59,130,246,0.2);
+  backdrop-filter:blur(8px);
+  box-shadow:0 0 28px rgba(59,130,246,0.25);
+  transition:var(--t-mid);
+}
+.pc:hover .pt-icon {
+  transform:scale(1.12) rotate(-5deg);
+  box-shadow:0 0 40px rgba(59,130,246,0.45);
+  border-color:rgba(59,130,246,0.5);
+}
+
+/* card body */
+.pb { padding:22px 22px 20px; display:flex; flex-direction:column; flex:1; }
+
+.pb-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.tag {
+  padding:2px 9px;
+  background:rgba(59,130,246,0.1);
+  border:1px solid rgba(59,130,246,0.18);
+  border-radius:4px;
+  font-size:0.67rem; font-weight:600;
+  color:var(--c-accent-xl);
+  letter-spacing:0.04em;
+  font-family:'Space Grotesk',sans-serif;
+  text-transform:uppercase;
+}
+
+.pb-title {
+  font-family:'Space Grotesk',sans-serif;
+  font-size:1.08rem; font-weight:600;
+  color:var(--c-white); margin-bottom:8px; line-height:1.3;
+}
+.pb-desc { font-size:0.82rem; color:var(--c-muted); line-height:1.7; flex:1; margin-bottom:18px; }
+
+.pb-actions { display:flex; align-items:center; gap:10px; }
+.repo-btn {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:9px 18px;
+  background:rgba(59,130,246,0.1);
+  border:1px solid rgba(59,130,246,0.25);
+  border-radius:var(--r-sm);
+  color:var(--c-accent-l); font-size:0.8rem; font-weight:600;
+  text-decoration:none; letter-spacing:0.03em;
+  font-family:'Space Grotesk',sans-serif;
+  transition:var(--t-mid);
+  flex:1; justify-content:center;
+}
+.repo-btn:hover {
+  background:rgba(59,130,246,0.2);
+  border-color:var(--c-accent);
+  color:var(--c-white);
+  box-shadow:0 0 20px rgba(59,130,246,0.2);
+  transform:translateY(-2px);
+}
+.repo-btn i { font-size:0.85rem; }
+
+/* ════════════════════════════════════════
+   TECH STACK
+════════════════════════════════════════ */
+#tech { background:linear-gradient(180deg,transparent,rgba(17,34,64,0.2),transparent); }
+
+.tg {
+  display:flex; flex-wrap:wrap; gap:14px;
+  justify-content:center; max-width:860px; margin:0 auto;
+}
+.ti {
+  display:flex; flex-direction:column; align-items:center; gap:9px;
+  padding:18px 20px; min-width:96px;
+  background:var(--c-card);
+  border:1px solid var(--c-border);
+  border-radius:var(--r-md);
+  transition:var(--t-mid);
+  position:relative; overflow:hidden; cursor:default;
+}
+.ti::after {
+  content:''; position:absolute; bottom:0; left:0; right:0;
+  height:2px; background:var(--c-accent);
+  transform:scaleX(0); transition:transform 0.35s var(--ease);
+}
+.ti:hover { border-color:rgba(59,130,246,0.4); transform:translateY(-6px); box-shadow:var(--shadow-glow); }
+.ti:hover::after { transform:scaleX(1); }
+
+.ti-icon { font-size:1.7rem; line-height:1; height:36px; display:flex; align-items:center; }
+.ti-label { font-size:0.7rem; font-weight:500; color:var(--c-muted); font-family:'Space Grotesk',sans-serif; letter-spacing:0.04em; }
+.ti:hover .ti-label { color:var(--c-white); }
+
+/* ════════════════════════════════════════
+   ABOUT
+════════════════════════════════════════ */
+#about { padding-block:clamp(70px,10vw,120px); }
+
+.ag {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:clamp(40px,6vw,90px); align-items:center;
+  max-width:1100px; margin:0 auto;
+}
+
+.at-eyebrow {
+  font-size:0.72rem; font-weight:600; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--c-accent); margin-bottom:14px;
+  display:flex; align-items:center; gap:8px;
+}
+.at-eyebrow::before { content:''; width:28px; height:1px; background:var(--c-accent); }
+
+.at h3 {
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(1.6rem,3vw,2.2rem); font-weight:700;
+  letter-spacing:-0.03em; color:var(--c-white);
+  line-height:1.2; margin-bottom:16px;
+}
+.at p { font-size:0.9rem; color:var(--c-muted); line-height:1.9; margin-bottom:14px; }
+.at-quote {
+  border-left:3px solid var(--c-accent);
+  padding:14px 20px; margin:22px 0;
+  background:rgba(59,130,246,0.05);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-style:italic; font-size:0.9rem;
+  color:var(--c-white); line-height:1.7;
+}
+.at-btns { display:flex; gap:12px; flex-wrap:wrap; margin-top:26px; }
+
+/* stats */
+.stats-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.stat {
+  padding:clamp(20px,3vw,30px);
+  background:var(--c-card);
+  border:1px solid var(--c-border);
+  border-radius:var(--r-md);
+  text-align:center; transition:var(--t-mid);
+  backdrop-filter:blur(10px);
+}
+.stat:hover {
+  border-color:var(--c-accent);
+  box-shadow:0 0 24px rgba(59,130,246,0.1);
+  transform:translateY(-4px);
+}
+.stat-n {
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(2rem,4vw,2.5rem); font-weight:700;
+  color:var(--c-accent); display:block; margin-bottom:5px;
+}
+.stat-l { font-size:0.72rem; color:var(--c-muted); text-transform:uppercase; letter-spacing:0.1em; }
+
+/* ════════════════════════════════════════
+   CONTACT
+════════════════════════════════════════ */
+#contact { text-align:center; }
+
+.cc {
+  max-width:680px; margin:0 auto 70px;
+  padding:clamp(36px,5vw,56px) clamp(24px,4vw,50px);
+  background:var(--c-card);
+  border:1px solid var(--c-border);
+  border-radius:var(--r-xl);
+  backdrop-filter:blur(16px);
+  position:relative; overflow:hidden;
+}
+.cc::before {
+  content:''; position:absolute; top:-80px; right:-80px;
+  width:240px; height:240px; border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,0.1),transparent 70%);
+  pointer-events:none;
+}
+.cc::after {
+  content:''; position:absolute; bottom:-60px; left:-60px;
+  width:180px; height:180px; border-radius:50%;
+  background:radial-gradient(circle,rgba(96,165,250,0.07),transparent 70%);
+  pointer-events:none;
+}
+.cc p { font-size:0.92rem; color:var(--c-muted); line-height:1.85; margin-bottom:32px; }
+.cc-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+footer {
+  padding:26px clamp(20px,5vw,70px);
+  border-top:1px solid var(--c-border);
+  display:flex; align-items:center; justify-content:space-between;
+  gap:20px; flex-wrap:wrap;
+  position:relative; z-index:1;
+}
+.fl { font-size:0.78rem; color:var(--c-muted); }
+.fl span { color:var(--c-white); font-weight:500; }
+.fc {
+  font-size:0.75rem; color:var(--c-muted);
+  display:flex; align-items:center; gap:6px;
+}
+.fc i { color:var(--c-accent); }
+.fc .hrt { color:#E44D26; }
+.fs { display:flex; gap:12px; }
+.fs a {
+  width:36px; height:36px;
+  border:1px solid var(--c-border); border-radius:var(--r-sm);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--c-muted); text-decoration:none; font-size:0.9rem;
+  transition:var(--t-mid);
+}
+.fs a:hover {
+  border-color:var(--c-accent); color:var(--c-accent);
+  box-shadow:0 0 16px rgba(59,130,246,0.2);
+  transform:translateY(-3px);
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media (max-width:1100px) {
+  #hero { grid-template-columns:1fr; padding-top:100px; min-height:auto; }
+  .hero-profile { flex-direction:row; flex-wrap:wrap; justify-content:center; gap:16px; }
+  .photo-wrap { width:min(160px,38vw); }
+  .profile-bio, .socials { display:none; }
+  .hero-profile .badge-avail { order:-1; }
+  .ag { grid-template-columns:1fr; gap:40px; }
+  .stats-grid { grid-template-columns: repeat(4,1fr); }
+}
+
+@media (max-width:768px) {
+  .nav-menu { display:none; }
+  .ham { display:flex; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .pg { grid-template-columns:1fr; }
+  footer { flex-direction:column; text-align:center; gap:16px; }
+  .hero-h1 { font-size:clamp(2rem,8vw,2.8rem); }
+}
+
+@media (max-width:480px) {
+  .hero-btns { flex-direction:column; }
+  .hero-btns .btn { width:100%; justify-content:center; }
+  .tg { gap:10px; }
+  .ti { min-width:80px; padding:14px 14px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .cc-btns { flex-direction:column; align-items:stretch; }
+  .cc-btns .btn { justify-content:center; }
+}
+
+/* tooltip */
+[data-tip] { position:relative; }
+[data-tip]::after {
+  content:attr(data-tip);
+  position:absolute; bottom:calc(100% + 7px); left:50%;
+  transform:translateX(-50%);
+  background:rgba(9,21,37,0.97);
+  color:var(--c-white); font-size:0.69rem;
+  padding:4px 10px; border-radius:5px;
+  border:1px solid var(--c-border);
+  white-space:nowrap; opacity:0; pointer-events:none;
+  transition:opacity 0.25s;
+  backdrop-filter:blur(8px); z-index:50;
+}
+[data-tip]:hover::after { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- Utility elements -->
+<div id="sp"></div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<canvas id="pc"></canvas>
+<div class="grid-lines"></div>
+<button id="btt" onclick="scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-chevron-up"></i></button>
+
+<!-- ═══════════════════════════════════
+  NAVBAR
+═══════════════════════════════════ -->
+<nav id="nav">
+  <a href="#hero" class="nav-brand">
+    <span class="d">&lt;</span><span class="b">Baja</span><span>.dev</span><span class="d">/&gt;</span>
+  </a>
+
+  <ul class="nav-menu">
+    <li><a href="#hero">Beranda</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#tech">Tech Stack</a></li>
+    <li><a href="#about">Tentang</a></li>
+    <li><a href="#contact" class="nav-hire">Kontak</a></li>
+  </ul>
+
+  <button class="ham" id="ham" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- Mobile Drawer -->
+<div class="drawer" id="drawer">
+  <a href="#hero"     onclick="closeDrawer()">Beranda</a>
+  <a href="#projects" onclick="closeDrawer()">Projects</a>
+  <a href="#tech"     onclick="closeDrawer()">Tech Stack</a>
+  <a href="#about"    onclick="closeDrawer()">Tentang</a>
+  <a href="#contact"  onclick="closeDrawer()">Kontak</a>
+</div>
+
+<!-- ═══════════════════════════════════
+  HERO
+═══════════════════════════════════ -->
+<section class="section" id="hero" style="position:relative;overflow:hidden;padding-block:0;">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+
+  <!-- Profile sidebar -->
+  <aside class="hero-profile">
+    <div class="photo-wrap">
+      <div class="photo-ring"></div>
+      <div class="photo-glow"></div>
+      <div class="photo-inner" id="photoInner">
+        <!--
+          GANTI FOTO PROFILE:
+          Letakkan file foto bernama "baha.jpg" (atau format lain)
+          di folder yang sama dengan file ini, lalu ganti kode di bawah:
+
+          <img src="baha.jpg" alt="Portofolio Baja — Fullstack Developer">
+
+          Saat ini menampilkan placeholder.
+        -->
+        <div class="photo-placeholder"><i class="fas fa-user"></i></div>
+      </div>
+    </div>
+
+    <div class="badge-avail">
+      <span class="dot-pulse"></span>
+      <span>Available for work</span>
+    </div>
+
+    <p class="profile-bio">Developer berbasis Indonesia, fokus pada solusi web modern dan automation system.</p>
+
+    <div class="socials">
+      <a href="https://www.instagram.com/aslisikma?igsh=b2poNXB6YTc0cHVy"
+         target="_blank" rel="noopener" class="social-item"
+         data-tip="Buka Instagram">
+        <i class="fab fa-instagram si-ig"></i>
+        <span>@aslisikma</span>
+        <i class="fas fa-arrow-right s-arrow"></i>
+      </a>
+      <a href="https://wa.me/6283103945519"
+         target="_blank" rel="noopener" class="social-item"
+         data-tip="Chat di WhatsApp">
+        <i class="fab fa-whatsapp si-wa"></i>
+        <span>+62 831-0394-5519</span>
+        <i class="fas fa-arrow-right s-arrow"></i>
+      </a>
+      <a href="https://github.com/bajamaung"
+         target="_blank" rel="noopener" class="social-item"
+         data-tip="GitHub Profile">
+        <i class="fab fa-github si-gh"></i>
+        <span>bajamaung</span>
+        <i class="fas fa-arrow-right s-arrow"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Hero text -->
+  <div class="hero-text">
+    <span class="cmt">/* hello_world.php — Welcome to my portfolio */</span>
+    <div class="hero-tag">Fullstack Web Developer</div>
+
+    <h1 class="hero-h1">
+      <span class="grd">Portofolio</span><br>
+      <span>Baja</span>
+    </h1>
+
+    <div class="hero-role">
+      <span class="slash">//</span>
+      <span id="typed"></span>
+      <span class="tcursor"></span>
+    </div>
+
+    <p class="hero-desc">
+      Saya membangun website modern, sistem management, automation system, dan aplikasi digital dengan desain clean serta performa optimal. Setiap baris kode ditulis dengan presisi dan inovasi.
+    </p>
+
+    <div class="hero-btns">
+      <a href="#projects" class="btn btn-solid">
+        <i class="fas fa-rocket"></i> Lihat Project
+      </a>
+      <a href="#contact" class="btn btn-outline">
+        <i class="fas fa-paper-plane"></i> Hubungi Saya
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════
+  PROJECTS
+═══════════════════════════════════ -->
+<section class="section" id="projects">
+  <div class="sh fi">
+    <div class="sh-label">Projects</div>
+    <h2 class="sh-title">Karya & Proyek</h2>
+    <p class="sh-sub">Project yang saya bangun — dari sistem enterprise hingga automation modern.</p>
+  </div>
+
+  <div class="pg">
+
+    <!-- Card 1 · AuraSystem -->
+    <article class="pc fi d1">
+      <div class="pt">
+        <div class="pt-bg" style="background:linear-gradient(135deg,#0a0e1a,#0d1b3e,#1a1050);"></div>
+        <div class="pt-icon">✨</div>
+      </div>
+      <div class="pb">
+        <div class="pb-tags">
+          <span class="tag">PHP</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">HTML/CSS</span>
+        </div>
+        <h3 class="pb-title">AuraSystem</h3>
+        <p class="pb-desc">Sistem manajemen berbasis PHP yang lengkap — mencakup dashboard, reporting otomatis, manajemen user, dan antarmuka admin yang modern dan responsif.</p>
+        <div class="pb-actions">
+          <a href="https://github.com/bajamaung/bebas.git" target="_blank" rel="noopener" class="repo-btn">
+            <i class="fab fa-github"></i> View Repository
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 2 · Peminjaman -->
+    <article class="pc fi d2">
+      <div class="pt">
+        <div class="pt-bg" style="background:linear-gradient(135deg,#051a12,#093d28,#0a192f);"></div>
+        <div class="pt-icon">📋</div>
+      </div>
+      <div class="pb">
+        <div class="pb-tags">
+          <span class="tag">PHP</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">CSS</span>
+          <span class="tag">Bootstrap</span>
+        </div>
+        <h3 class="pb-title">Peminjaman</h3>
+        <p class="pb-desc">Sistem manajemen peminjaman berbasis web — pengelolaan data peminjam, status pengembalian, notifikasi jatuh tempo, dan laporan bulanan terintegrasi.</p>
+        <div class="pb-actions">
+          <a href="https://github.com/bajamaung/Peminjaman.git" target="_blank" rel="noopener" class="repo-btn">
+            <i class="fab fa-github"></i> View Repository
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 3 · RailWay -->
+    <article class="pc fi d3">
+      <div class="pt">
+        <div class="pt-bg" style="background:linear-gradient(135deg,#0f1a2e,#1a2a4a,#0d2137);"></div>
+        <div class="pt-icon">🚂</div>
+      </div>
+      <div class="pb">
+        <div class="pb-tags">
+          <span class="tag">PHP</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">API</span>
+        </div>
+        <h3 class="pb-title">RailWay</h3>
+        <p class="pb-desc">Aplikasi manajemen perjalanan kereta — booking tiket, manajemen jadwal, sistem seat selection, dan dashboard admin real-time yang powerful.</p>
+        <div class="pb-actions">
+          <a href="https://github.com/bajamaung/RailWay.git" target="_blank" rel="noopener" class="repo-btn">
+            <i class="fab fa-github"></i> View Repository
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 4 · AI Automation -->
+    <article class="pc fi">
+      <div class="pt">
+        <div class="pt-bg" style="background:linear-gradient(135deg,#1a0533,#2d1b69,#0a192f);"></div>
+        <div class="pt-icon">🤖</div>
+      </div>
+      <div class="pb">
+        <div class="pb-tags">
+          <span class="tag">N8N</span>
+          <span class="tag">AI/ML</span>
+          <span class="tag">REST API</span>
+        </div>
+        <h3 class="pb-title">AI Automation N8N</h3>
+        <p class="pb-desc">Workflow automation canggih dengan N8N terintegrasi AI — otomatisasi proses bisnis, notifikasi cerdas, dan data pipeline yang efisien.</p>
+        <div class="pb-actions">
+          <a href="https://github.com/bajamaung" target="_blank" rel="noopener" class="repo-btn">
+            <i class="fab fa-github"></i> View Repository
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 5 · Dashboard Monitoring -->
+    <article class="pc fi d1">
+      <div class="pt">
+        <div class="pt-bg" style="background:linear-gradient(135deg,#0a192f,#112240,#1e3a5f);"></div>
+        <div class="pt-icon">📊</div>
+      </div>
+      <div class="pb">
+        <div class="pb-tags">
+          <span class="tag">JavaScript</span>
+          <span class="tag">Chart.js</span>
+          <span class="tag">TailwindCSS</span>
+        </div>
+        <h3 class="pb-title">Dashboard Monitoring</h3>
+        <p class="pb-desc">Dashboard admin modern dengan visualisasi data real-time — grafik interaktif, statistik KPI, notifikasi sistem, dan dark mode elegan.</p>
+        <div class="pb-actions">
+          <a href="https://github.com/bajamaung" target="_blank" rel="noopener" class="repo-btn">
+            <i class="fab fa-github"></i> View Repository
+          </a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 6 · Flutter -->
+    <article class="pc fi d2">
+      <div class="pt">
+        <div class="pt-bg" style="background:linear-gradient(135deg,#013a63,#01579b,#0a192f);"></div>
+        <div class="pt-icon">📱</div>
+      </div>
+      <div class="pb">
+        <div class="pb-tags">
+          <span class="tag">Flutter</span>
+          <span class="tag">Dart</span>
+          <span class="tag">Firebase</span>
+        </div>
+        <h3 class="pb-title">Advanced Flutter App</h3>
+        <p class="pb-desc">Aplikasi mobile cross-platform dengan Flutter dan Firebase — UI responsif premium, state management Bloc, dan integrasi backend yang seamless.</p>
+        <div class="pb-actions">
+          <a href="https://github.com/bajamaung" target="_blank" rel="noopener" class="repo-btn">
+            <i class="fab fa-github"></i> View Repository
+          </a>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════
+  TECH STACK
+═══════════════════════════════════ -->
+<section class="section" id="tech">
+  <div class="sh fi">
+    <div class="sh-label">Tech Stack</div>
+    <h2 class="sh-title">Teknologi yang Saya Kuasai</h2>
+    <p class="sh-sub">Toolkit lengkap dari frontend hingga backend, mobile, dan automation.</p>
+  </div>
+
+  <div class="tg">
+    <div class="ti fi"    data-tip="PHP — Server-side scripting">
+      <div class="ti-icon" style="color:#777BB4;"><i class="fab fa-php"></i></div>
+      <span class="ti-label">PHP</span>
+    </div>
+    <div class="ti fi d1" data-tip="HTML5 — Markup Language">
+      <div class="ti-icon" style="color:#E44D26;"><i class="fab fa-html5"></i></div>
+      <span class="ti-label">HTML5</span>
+    </div>
+    <div class="ti fi d2" data-tip="CSS3 — Styling">
+      <div class="ti-icon" style="color:#264DE4;"><i class="fab fa-css3-alt"></i></div>
+      <span class="ti-label">CSS3</span>
+    </div>
+    <div class="ti fi d3" data-tip="JavaScript — ES6+">
+      <div class="ti-icon" style="color:#F7DF1E;"><i class="fab fa-js-square"></i></div>
+      <span class="ti-label">JavaScript</span>
+    </div>
+    <div class="ti fi d4" data-tip="C++ — Systems Programming">
+      <div class="ti-icon" style="color:#00599C;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.25rem;">C++</div>
+      <span class="ti-label">C++</span>
+    </div>
+    <div class="ti fi" data-tip="MySQL — Relational Database">
+      <div class="ti-icon" style="color:#00758F;"><i class="fas fa-database"></i></div>
+      <span class="ti-label">MySQL</span>
+    </div>
+    <div class="ti fi d1" data-tip="Flutter — Cross-platform Mobile">
+      <div class="ti-icon" style="color:#54C5F8;"><i class="fab fa-google" style="font-size:1.5rem;"></i></div>
+      <span class="ti-label">Flutter</span>
+    </div>
+    <div class="ti fi d2" data-tip="N8N — Workflow Automation">
+      <div class="ti-icon" style="color:#EA4B71;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.15rem;">N8N</div>
+      <span class="ti-label">N8N</span>
+    </div>
+    <div class="ti fi d3" data-tip="TailwindCSS — Utility-first CSS">
+      <div class="ti-icon" style="color:#06B6D4;"><i class="fas fa-wind"></i></div>
+      <span class="ti-label">Tailwind</span>
+    </div>
+    <div class="ti fi d4" data-tip="GitHub — Version Control">
+      <div class="ti-icon" style="color:#E8F1FF;"><i class="fab fa-github"></i></div>
+      <span class="ti-label">GitHub</span>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════
+  ABOUT
+═══════════════════════════════════ -->
+<section class="section" id="about">
+  <div class="ag">
+    <div class="at fi">
+      <div class="at-eyebrow">Tentang Saya</div>
+      <h3>Membangun Solusi Digital Berkualitas Tinggi</h3>
+      <p>Saya adalah seorang <strong style="color:var(--c-white);">Fullstack Developer</strong> yang fokus membangun website modern, automation system, dashboard management, dan aplikasi digital dengan tampilan clean serta pengalaman pengguna yang optimal.</p>
+      <blockquote class="at-quote">
+        "Kode yang baik adalah kode yang mudah dibaca, dipahami, dan dikembangkan — bukan hanya yang berjalan dengan benar."
+      </blockquote>
+      <p>Dengan keahlian di PHP, JavaScript, Flutter, dan automation tools seperti N8N, saya siap menghadirkan solusi teknologi yang fungsional, elegan, dan scalable.</p>
+      <div class="at-btns">
+        <a href="https://wa.me/6283103945519" target="_blank" class="btn btn-solid" style="padding:11px 26px;font-size:0.85rem;">
+          <i class="fab fa-whatsapp"></i> Hubungi Sekarang
+        </a>
+        <a href="https://github.com/bajamaung" target="_blank" class="btn btn-outline" style="padding:11px 26px;font-size:0.85rem;">
+          <i class="fab fa-github"></i> GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="stats-grid fi d2">
+      <div class="stat">
+        <span class="stat-n" data-cnt="6">0</span>
+        <span class="stat-l">Projects</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n" data-cnt="10">0</span>
+        <span class="stat-l">Teknologi</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n" data-cnt="2">0</span>
+        <span class="stat-l">Tahun Exp</span>
+      </div>
+      <div class="stat">
+        <span class="stat-n" data-cnt="100">0</span>
+        <span class="stat-l">Dedikasi</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="sep"></div>
+
+<!-- ═══════════════════════════════════
+  CONTACT
+═══════════════════════════════════ -->
+<section class="section" id="contact">
+  <div class="sh fi">
+    <div class="sh-label">Kontak</div>
+    <h2 class="sh-title">Mari Bekerja Sama</h2>
+    <p class="sh-sub">Punya proyek atau ide? Saya selalu terbuka untuk kolaborasi dan peluang baru.</p>
+  </div>
+
+  <div class="cc fi d1">
+    <span class="cmt">/* new_project.init() — Let's build something great */</span>
+    <p>Apakah Anda membutuhkan website modern, sistem manajemen, automation workflow, atau aplikasi mobile? Jangan ragu menghubungi saya. Saya siap membantu mewujudkan ide Anda menjadi produk digital premium.</p>
+    <div class="cc-btns">
+      <a href="https://wa.me/6283103945519" target="_blank" class="btn btn-solid">
+        <i class="fab fa-whatsapp"></i> WhatsApp
+      </a>
+      <a href="https://www.instagram.com/aslisikma?igsh=b2poNXB6YTc0cHVy" target="_blank" class="btn btn-outline">
+        <i class="fab fa-instagram"></i> Instagram
+      </a>
+      <a href="https://github.com/bajamaung" target="_blank" class="btn btn-ghost">
+        <i class="fab fa-github"></i> GitHub
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════
+  FOOTER
+═══════════════════════════════════ -->
+<footer>
+  <div class="fl">© 2024 <span>Portofolio Baja</span>. All rights reserved.</div>
+  <div class="fc">
+    <i class="fas fa-code"></i>
+    Built with passion and futuristic design.
+    <i class="fas fa-heart hrt"></i>
+  </div>
+  <div class="fs">
+    <a href="https://www.instagram.com/aslisikma?igsh=b2poNXB6YTc0cHVy" target="_blank" data-tip="Instagram"><i class="fab fa-instagram"></i></a>
+    <a href="https://wa.me/6283103945519" target="_blank" data-tip="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    <a href="https://github.com/bajamaung" target="_blank" data-tip="GitHub"><i class="fab fa-github"></i></a>
+  </div>
+</footer>
+
+<!-- ════════════════════════════════════════
+  SCRIPTS
+════════════════════════════════════════ -->
+<script>
+/* ── CURSOR ── */
+const dot = document.getElementById('cur-dot');
+const ring = document.getElementById('cur-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px';
+  dot.style.top = my + 'px';
+});
+document.addEventListener('mouseleave', () => { dot.style.opacity = 0; ring.style.opacity = 0; });
+document.addEventListener('mouseenter', () => { dot.style.opacity = 1; ring.style.opacity = 1; });
+
+;(function animRing() {
+  rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+const hoverEls = document.querySelectorAll('a, button, [data-tip]');
+hoverEls.forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+});
+
+/* ── SCROLL EVENTS ── */
+const navEl = document.getElementById('nav');
+const bttEl = document.getElementById('btt');
+const spEl  = document.getElementById('sp');
+const allSections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-menu a');
+
+window.addEventListener('scroll', () => {
+  const sy = window.scrollY;
+  const total = document.documentElement.scrollHeight - innerHeight;
+
+  navEl.classList.toggle('compact', sy > 60);
+  bttEl.classList.toggle('vis', sy > 400);
+  spEl.style.width = (sy / total * 100) + '%';
+
+  // active nav
+  let cur = '';
+  allSections.forEach(s => { if (sy >= s.offsetTop - 160) cur = s.id; });
+  navLinks.forEach(a => a.classList.toggle('act', a.getAttribute('href') === '#' + cur));
+}, { passive: true });
+
+/* ── HAMBURGER ── */
+const ham = document.getElementById('ham');
+const drawer = document.getElementById('drawer');
+ham.addEventListener('click', () => {
+  ham.classList.toggle('open');
+  drawer.classList.toggle('open');
+});
+function closeDrawer() {
+  ham.classList.remove('open');
+  drawer.classList.remove('open');
+}
+
+/* ── PARTICLES ── */
+;(function() {
+  const cv = document.getElementById('pc');
+  const ctx = cv.getContext('2d');
+  let W, H, pts = [];
+
+  function resize() {
+    W = cv.width = innerWidth;
+    H = cv.height = innerHeight;
+    init();
+  }
+
+  function init() {
+    pts = Array.from({length: 75}, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .35,
+      vy: (Math.random() - .5) * .35,
+      r: Math.random() * 1.4 + .4,
+      o: Math.random() * .35 + .08,
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    pts.forEach((p, i) => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(59,130,246,${p.o})`;
+      ctx.fill();
+
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j];
+        const dx = p.x - q.x, dy = p.y - q.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 110) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(59,130,246,${.05 * (1 - d/110)})`;
+          ctx.lineWidth = .5; ctx.stroke();
+        }
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener('resize', resize, { passive:true });
+  draw();
+})();
+
+/* ── FADE IN OBSERVER ── */
+const fiEls = document.querySelectorAll('.fi');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: .1, rootMargin: '0px 0px -30px 0px' });
+fiEls.forEach(el => obs.observe(el));
+
+/* ── TYPING ── */
+;(function() {
+  const roles = [
+    'Fullstack Web Developer',
+    'PHP & JavaScript Expert',
+    'Automation Engineer',
+    'Flutter Mobile Developer',
+    'UI/UX Enthusiast',
+  ];
+  let ri = 0, ci = 0, del = false;
+  const el = document.getElementById('typed');
+  if (!el) return;
+
+  function type() {
+    const cur = roles[ri];
+    if (del) {
+      el.textContent = cur.slice(0, --ci);
+      if (ci < 0) { del = false; ri = (ri + 1) % roles.length; return setTimeout(type, 450); }
+      return setTimeout(type, 38);
+    }
+    el.textContent = cur.slice(0, ++ci);
+    if (ci > cur.length) { del = true; return setTimeout(type, 1800); }
+    setTimeout(type, 75);
+  }
+  setTimeout(type, 900);
+})();
+
+/* ── COUNT UP ── */
+;(function() {
+  const els = document.querySelectorAll('[data-cnt]');
+  const co = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const target = +e.target.getAttribute('data-cnt');
+      const isPercent = target === 100;
+      let cur = 0;
+      const inc = Math.max(1, Math.ceil(target / 45));
+      const t = setInterval(() => {
+        cur = Math.min(cur + inc, target);
+        e.target.textContent = cur + (isPercent ? '%' : '+');
+        if (cur >= target) clearInterval(t);
+      }, 38);
+      co.unobserve(e.target);
+    });
+  }, { threshold: .5 });
+  els.forEach(el => co.observe(el));
+})();
+
+/* ── SMOOTH SCROLL (backup) ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  });
+});
+
+/* ── PHOTO FALLBACK: jika file "baha.jpg" ada, tampilkan ── */
+;(function() {
+  const inner = document.getElementById('photoInner');
+  if (!inner) return;
+  const img = new Image();
+  const names = ['baha.jpg','baha.jpeg','baha.png','baha.webp'];
+  let idx = 0;
+  function tryNext() {
+    if (idx >= names.length) return;
+    img.src = names[idx++];
+  }
+  img.onload = function() {
+    inner.innerHTML = `<img src="${img.src}" alt="Portofolio Baja — Fullstack Developer">`;
+  };
+  img.onerror = tryNext;
+  tryNext();
+})();
+</script>
+
+</body>
+</html>
